@@ -1,0 +1,38 @@
+
+{% extends "base.html" %}
+{% block title %}Quiz App — Главная{% endblock %}
+{% block content %}
+<header class="hero">
+    <div>
+        <span class="eyebrow">Полный учебный прототип</span>
+        <h1>Онлайн-квизы с авторизацией, комнатами и историей</h1>
+        <p>Организаторы создают викторины, участники подключаются по коду комнаты, ответы и результаты сохраняются в базе данных.</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn btn-primary full" href="{{ url_for('register') }}">Создать аккаунт</a>
+        <a class="btn btn-secondary full" href="{{ url_for('login') }}">Войти</a>
+    </div>
+</header>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Что умеет проект</h2>
+        <ul class="feature-list">
+            <li>Регистрация и авторизация с ролями</li>
+            <li>Создание квизов, категорий и правил</li>
+            <li>Вопросы с текстом и изображением</li>
+            <li>Одиночный и множественный выбор</li>
+            <li>Real-time игра через Socket.IO</li>
+            <li>История участия и проведённых квизов</li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2>Начать работу</h2>
+        <p class="muted">Войдите как организатор, чтобы создать квиз, или как участник, чтобы присоединяться к комнатам.</p>
+        <div class="actions">
+            <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Открыть кабинет</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

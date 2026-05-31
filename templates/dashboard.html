@@ -1,0 +1,93 @@
+
+{% extends "base.html" %}
+{% block title %}Кабинет{% endblock %}
+{% block content %}
+<header class="hero compact">
+    <div>
+        <span class="eyebrow">Личный кабинет</span>
+        <h1>{{ current_user.username }}</h1>
+        <p>Роль: {{ current_user.role }}</p>
+    </div>
+    <div class="hero-actions">
+        {% if current_user.role == 'organizer' %}
+            <a class="btn btn-primary full" href="{{ url_for('quiz_new') }}">Создать квиз</a>
+        {% endif %}
+        <a class="btn btn-secondary full" href="{{ url_for('home') }}">Главная</a>
+    </div>
+</header>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Подключиться к квизу</h2>
+        <label>Код комнаты</label>
+        <input id="joinRoomCode" placeholder="ABCD">
+        <button class="btn btn-primary" onclick="joinRoomFromDashboard()">Войти в комнату</button>
+        <p class="muted">Код выдаёт организатор после создания квиза.</p>
+    </section>
+
+    <section class="card">
+        <h2>История участия</h2>
+        {% if participated %}
+            <ul class="history-list">
+                {% for item in participated %}
+                <li>
+                    <strong>{{ item.title }}</strong>
+                    <span>Комната: {{ item.room_code }}</span>
+                    <span>Счёт: {{ item.score }}</span>
+                    <span>{{ item.started_at }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Пока нет прохождений.</p>
+        {% endif %}
+    </section>
+</div>
+
+{% if current_user.role == 'organizer' %}
+<div class="grid-2">
+    <section class="card">
+        <h2>Мои квизы</h2>
+        {% if created_quizzes %}
+            <div class="card-list">
+                {% for quiz in created_quizzes %}
+                <article class="list-card">
+                    <div>
+                        <h3>{{ quiz.title }}</h3>
+                        <p class="muted">Код: <strong>{{ quiz.room_code }}</strong> · Время: {{ quiz.time_per_question }} сек · Запусков: {{ quiz.runs_count }}</p>
+                    </div>
+                    <div class="actions">
+                        <a class="btn btn-secondary" href="{{ url_for('quiz_detail', quiz_id=quiz.id) }}">Открыть</a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted">Пока нет созданных квизов.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Последние запуски</h2>
+        {% if recent_runs %}
+            <ul class="history-list">
+                {% for run in recent_runs %}
+                <li>
+                    <strong>{{ run.title }}</strong>
+                    <span>Комната: {{ run.room_code }}</span>
+                    <span>Старт: {{ run.started_at }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Запусков пока нет.</p>
+        {% endif %}
+    </section>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

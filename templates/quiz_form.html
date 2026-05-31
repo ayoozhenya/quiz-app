@@ -1,0 +1,55 @@
+
+{% extends "base.html" %}
+{% block title %}Создать квиз{% endblock %}
+{% block head %}
+<script>
+window.EXISTING_CATEGORIES = {{ categories | tojson }};
+</script>
+{% endblock %}
+{% block content %}
+<header class="hero compact">
+    <div>
+        <span class="eyebrow">Создание квиза</span>
+        <h1>Новый квиз</h1>
+        <p>Добавьте вопросы, категории, тайминг и сохраните в базу данных.</p>
+    </div>
+    <div class="hero-actions">
+        <a class="btn btn-secondary full" href="{{ url_for('dashboard') }}">Назад</a>
+    </div>
+</header>
+
+<div class="card">
+    <div class="grid-2">
+        <section>
+            <label>Название квиза</label>
+            <input id="quizTitle" placeholder="Например, История науки">
+
+            <label>Описание</label>
+            <textarea id="quizDescription" rows="4" placeholder="Краткое описание"></textarea>
+
+            <label>Время на вопрос (сек)</label>
+            <input id="timePerQuestion" type="number" min="5" value="20">
+
+            <label>Новые категории (через запятую)</label>
+            <input id="extraCategories" placeholder="наука, история, спорт">
+        </section>
+
+        <section>
+            <h2>Существующие категории</h2>
+            <div id="categoryList" class="category-list"></div>
+            <p class="muted">Можно выбрать уже созданные категории и добавить новые.</p>
+        </section>
+    </div>
+</div>
+
+<div class="actions" style="margin: 20px 0;">
+    <button class="btn btn-secondary" type="button" onclick="addQuestionCard()">+ Добавить вопрос</button>
+    <button class="btn btn-primary" type="button" onclick="saveQuiz()">Сохранить квиз</button>
+</div>
+
+<div id="questionsBuilder" class="builder-stack"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='builder.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+{% block title %}Комната {{ room_code }}{% endblock %}
+{% block content %}
+<header class="hero compact">
+    <div>
+        <span class="eyebrow">Активная комната</span>
+        <h1>{{ quiz.title }}</h1>
+        <p>{{ quiz.description or 'Описание не указано' }}</p>
+    </div>
+    <div class="hero-actions">
+        <div class="badge badge-success">Код комнаты: {{ room_code }}</div>
+        <div class="badge badge-muted" id="stateBadge">Статус: ожидание</div>
+        {% if current_user.role == 'organizer' and current_user.id == quiz.organizer_id %}
+            <button class="btn btn-primary full" onclick="startQuizByRoom('{{ room_code }}')">Запустить</button>
+        {% endif %}
+    </div>
+</header>
+
+<div class="grid-quiz">
+    <section class="card">
+        <div class="topbar">
+            <div class="badge badge-muted" id="questionCounter">Вопрос —</div>
+            <div class="badge badge-success" id="roomCodeBadge">{{ room_code }}</div>
+        </div>
+
+        <h2 id="question">Ожидание запуска...</h2>
+        <p id="timer" class="timer"></p>
+
+        <div id="imageWrap" class="image-wrap hidden">
+            <img id="questionImage" class="question-image large" src="" alt="question image">
+        </div>
+
+        <div id="options" class="options-grid"></div>
+
+        <div class="actions">
+            <button id="submitBtn" class="btn btn-primary" type="button" onclick="submitAnswer()">Отправить ответ</button>
+        </div>
+
+        <p id="statusText" class="muted">Ожидание организатора...</p>
+    </section>
+
+    <aside class="card">
+        <h3>🏆 Лидерборд</h3>
+        <ul id="scores" class="leaderboard"></ul>
+    </aside>
+</div>
+
+<script>
+window.ROOM_CODE = "{{ room_code }}";
+window.IS_HOST = {{ 'true' if current_user.role == 'organizer' and current_user.id == quiz.organizer_id else 'false' }};
+window.ROOM_STATUS = "{{ room['status'] }}";
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

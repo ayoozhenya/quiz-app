@@ -1,0 +1,76 @@
+
+{% extends "base.html" %}
+{% block title %}Квиз — {{ quiz.title }}{% endblock %}
+{% block content %}
+<header class="hero compact">
+    <div>
+        <span class="eyebrow">Квиз</span>
+        <h1>{{ quiz.title }}</h1>
+        <p>{{ quiz.description or 'Описание не указано' }}</p>
+    </div>
+    <div class="hero-actions">
+        <div class="badge badge-success">Код комнаты: {{ quiz.room_code }}</div>
+        <a class="btn btn-secondary full" href="{{ url_for('play', room_code=quiz.room_code) }}">Открыть комнату</a>
+        {% if current_user.id == quiz.organizer_id %}
+        <button class="btn btn-primary full" onclick="startQuizById({{ quiz.id }})">Запустить квиз</button>
+        {% endif %}
+    </div>
+</header>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Настройки</h2>
+        <p><strong>Время на вопрос:</strong> {{ quiz.time_per_question }} сек</p>
+        <p><strong>Категории:</strong>
+            {% if quiz.categories %}
+                {{ quiz.categories | map(attribute='name') | join(', ') }}
+            {% else %}
+                не указаны
+            {% endif %}
+        </p>
+        <p><strong>Организатор:</strong> {{ quiz.organizer_name }}</p>
+    </section>
+
+    <section class="card">
+        <h2>История запусков</h2>
+        {% if runs %}
+            <ul class="history-list">
+            {% for run in runs %}
+                <li>
+                    <strong>Запуск #{{ run.id }}</strong>
+                    <span>Старт: {{ run.started_at }}</span>
+                    <span>Финиш: {{ run.ended_at or 'ещё идёт или не завершён' }}</span>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Пока запусков нет.</p>
+        {% endif %}
+    </section>
+</div>
+
+<div class="card">
+    <h2>Вопросы</h2>
+    <div class="question-preview-list">
+        {% for question in quiz.questions %}
+        <article class="question-preview">
+            <h3>{{ loop.index }}. {{ question.question_text }}</h3>
+            {% if question.question_type == 'image' and question.image_data %}
+                <img class="question-image" src="{{ question.image_data }}" alt="question image">
+            {% endif %}
+            <p class="muted">Тип: {{ 'изображение' if question.question_type == 'image' else 'текст' }} ·
+            {{ 'множественный выбор' if question.is_multiple else 'один ответ' }}</p>
+            <ul class="options-inline">
+                {% for opt in question.options %}
+                    <li>{{ opt.option_text }}{% if opt.is_correct %} ✓{% endif %}</li>
+                {% endfor %}
+            </ul>
+        </article>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}
